@@ -1,6 +1,6 @@
 # Module 01 — API Contract
 
-> Status: **Draft**. Auth and isolation rules → [architecture.md](../architecture.md)
+> Status: **Decided**. Auth and isolation rules → [architecture.md](../architecture.md)
 
 Every request sends its key in the `X-API-Key` header, the same header Module 04 uses for ingestion.
 

@@ -1,6 +1,6 @@
 # Module 01 — Multi-Tenant Architecture
 
-> Status: **Draft**. Covers FR-01, FR-02, FR-03, FR-07, NFR-07, NFR-08.
+> Status: **Decided**. Covers FR-01, FR-02, FR-03, FR-07, NFR-07, NFR-08.
 > Why and scope → [module brief](../../docs/modules/01-multi-tenant-foundation.md) · Tables → [data-model.md](./data-model.md) · Endpoints → [contracts/api.md](./contracts/api.md)
 
 ## 1. The idea
@@ -136,15 +136,15 @@ class TenantRepository[T]:
 
 **Known limit:** code that bypasses the repository and queries the session directly is not filtered. Review and isolation tests cover this in v1. Postgres Row-Level Security would close the gap in the database itself.
 
-## 6. Decisions to confirm
+## 6. Decisions
 
-The brief does not settle these. The documents in this folder assume the proposals below.
+Confirmed on 2026-12-26 at pre-dev.
 
-| # | Question | Proposal | Reason |
+| # | Question | Decision | Reason |
 |---|---|---|---|
-| 1 | Use Row-Level Security in v1? | No | The brief's recommendation: filter + tests first, RLS as later hardening |
-| 2 | Delete or deactivate tenants? | Deactivate only | The brief's recommendation; keeps history |
-| 3 | How is the **first** admin key created? | A one-time CLI command that prints the key | Every admin endpoint already needs an admin key |
-| 4 | What happens to keys of an inactive tenant? | Rejected with `401`; they work again on reactivation | One switch turns off all of a tenant's access |
-| 5 | How are keys revoked? | An admin endpoint | The brief requires revoked keys to fail but lists no way to revoke |
-| 6 | Can facilities and teams be deleted? | Not in v1; create, list and update only | Later modules reference them |
+| 1 | Use Row-Level Security in v1? | No: repository filter + isolation tests | Simpler to learn and debug; RLS is noted as later hardening (see the known limit in §5) |
+| 2 | Delete or deactivate tenants? | Deactivate only (`PATCH` status); no `DELETE` route | Keeps history; later incidents and alerts point at the tenant |
+| 3 | How is the **first** admin key created? | A CLI command that prints the key once and stores only its hash; it can be run again for more admin keys | Every admin endpoint already needs an admin key; no secret in config or logs |
+| 4 | What happens to keys of an inactive tenant? | Rejected with `401`, checked at request time; they work again on reactivation | One switch turns off all of a tenant's access |
+| 5 | How are keys revoked? | `POST /v1/admin/api-keys/{key_id}/revoke` sets `revoked_at` (`204`) | The brief requires revoked keys to fail but lists no way to revoke |
+| 6 | Can facilities and teams be deleted? | Not in v1; create, list and update only | Later modules (08, 11) reference them |

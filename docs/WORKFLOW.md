@@ -76,7 +76,7 @@ Status legend: `📝 Planned` · `🔍 Pre-dev` · `🚧 In progress` · `✅ Do
 
 ---
 
-### 01 — Multi-Tenant Foundation · `📝 Planned`
+### 01 — Multi-Tenant Foundation · `🔍 Pre-dev`
 **Adds to the picture:** the *tenant* concept — every later box knows which hospital group data belongs to.
 **Detailed workflow:** _to be written at pre-dev._
 

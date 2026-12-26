@@ -92,7 +92,7 @@ Folders are inside `services/`, and `api/…/` means `api/src/sentinel_api/`. `i
 | # | Module | Folder | What it delivers | Builds on | Introduces | Status |
 |---|---|---|---|---|---|---|
 | 00 | [Project Foundation](./modules/00-project-foundation.md) | `api/` | Repo layout, tooling, config, logging, Docker Compose with Postgres, a health-checked FastAPI app, test setup. | — | Python, uv, Ruff, mypy, Pytest, FastAPI, Uvicorn, Pydantic Settings, structlog, psycopg 3, Docker Compose, PostgreSQL | ✅ Done |
-| 01 | [Multi-Tenant Foundation](./modules/01-multi-tenant-foundation.md) | `api/…/tenants/` | Tenants, facilities, teams; admin API key; tenant-scoped access pattern every later API uses. | 00 | SQLAlchemy, Alembic, Testcontainers | 📝 Planned |
+| 01 | [Multi-Tenant Foundation](./modules/01-multi-tenant-foundation.md) | `api/…/tenants/` | Tenants, facilities, teams; admin API key; tenant-scoped access pattern every later API uses. | 00 | SQLAlchemy, Alembic, Testcontainers | 🔍 Pre-dev |
 | 02 | [Service Registry](./modules/02-service-registry.md) | `api/…/registry/` | Sources with hashed API keys; services, service ownership (team) and service dependency map. Seed script for 2 sample hospitals. | 01 | — | 📝 Planned |
 | 03 | [Event Simulators](./modules/03-event-simulators.md) | `simulators/` | Versioned event schema (shared package); EHR/LIS/PACS/Pharmacy/Infra simulators with normal/failure/load modes and scripted scenarios. | 02 | httpx | 📝 Planned |
 | 04 | [Event Ingestion](./modules/04-event-ingestion.md) | `api/…/ingestion/` | `POST /v1/events` (+ batch): auth by API key, derive tenant, validate, enrich, rate limit, publish to Kafka, ack after broker confirms. | 03 | Apache Kafka (KRaft), confluent-kafka, Kafka UI | 📝 Planned |

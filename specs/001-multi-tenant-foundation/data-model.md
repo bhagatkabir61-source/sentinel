@@ -1,6 +1,6 @@
 # Module 01 — Data Model
 
-> Status: **Draft**. Design and reasons → [architecture.md](./architecture.md)
+> Status: **Decided**. Design and reasons → [architecture.md](./architecture.md)
 
 ```mermaid
 erDiagram

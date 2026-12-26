@@ -2,7 +2,7 @@
 
 | Status | Milestone | Builds on | Enables | Requirements |
 |---|---|---|---|---|
-| 📝 Planned | M1 | 00 | 02 and every tenant-aware module | FR-01, FR-02, FR-03, FR-07, NFR-07 |
+| 🔍 Pre-dev | M1 | 00 | 02 and every tenant-aware module | FR-01, FR-02, FR-03, FR-07, NFR-07 |
 
 **Folder:** `services/api/src/sentinel_api/tenants/`
 
@@ -19,7 +19,7 @@ Represent healthcare organizations (**tenants**), their **facilities** and their
 ## 3. Scope
 **In**
 - Tables: `tenants`, `facilities`, `teams`, `api_keys` (admin + tenant-read keys).
-- Admin API (requires admin key): create/list/get/update/deactivate tenants; CRUD facilities and teams.
+- Admin API (requires admin key): create/list/get/update/deactivate tenants; create/list/update facilities and teams (no delete in v1); revoke keys.
 - Tenant-read key: an API key bound to one tenant, used later to read incidents/alerts/analytics.
 - `TenantContext` dependency: resolves the caller's tenant from the key; a shared repository helper that **always** filters by `tenant_id`.
 - Cross-tenant isolation test suite (reused and extended by later modules).
@@ -30,7 +30,7 @@ Represent healthcare organizations (**tenants**), their **facilities** and their
 
 ## 4. Design
 
-> Initial sketch. Detailed design (draft): [architecture](../../specs/001-multi-tenant-foundation/architecture.md) · [data model](../../specs/001-multi-tenant-foundation/data-model.md) · [API contract](../../specs/001-multi-tenant-foundation/contracts/api.md)
+> Initial sketch. Detailed design: [architecture](../../specs/001-multi-tenant-foundation/architecture.md) · [data model](../../specs/001-multi-tenant-foundation/data-model.md) · [API contract](../../specs/001-multi-tenant-foundation/contracts/api.md)
 
 **Data model**
 ```
@@ -61,12 +61,17 @@ GET    /v1/tenant/me                      # tenant-read key → shows own tenant
 |---|---|---|
 | Shared tables + `tenant_id` | Matches PDF scope; simplest to operate. | DB/schema per tenant — heavy for v1. |
 | Tenant comes from the API key, never from request body/path for tenant-scoped APIs | Removes a whole class of "pass another tenant's ID" bugs. | Trusting a `tenant_id` parameter. |
-| Hash API keys (SHA-256 with server-side pepper) | Keys are high-entropy random strings, so a fast hash is safe; a DB leak doesn't leak keys. | Storing plaintext; bcrypt (slow, unnecessary for random keys). |
+| Hash API keys (HMAC-SHA256 with a server-side pepper) | Keys are high-entropy random strings, so a fast hash is safe; a DB leak doesn't leak keys. | Storing plaintext; bcrypt (slow, unnecessary for random keys). |
 | UUID primary keys | Safe to expose, no enumeration. | Auto-increment ints. |
 
-**Open (resolve at pre-dev)**
-- Enforce isolation additionally with **Postgres Row-Level Security**? *(Recommendation: no in v1 — app-level filter + tests; note RLS as a hardening step and explain the trade-off.)*
-- Soft delete (deactivate) vs hard delete for tenants. *(Recommendation: deactivate only.)*
+| No Postgres Row-Level Security in v1 | Repository filter + isolation tests are simpler to learn and debug. | RLS now — extra moving parts; noted as a later hardening step. |
+| Tenants are deactivated, never deleted | Keeps history for later incidents and alerts. | Hard delete — needs cascades and loses history. |
+| First admin key comes from a CLI command | Prints the key once, stores only the hash. | Key in an env var (plaintext secret); auto-create on startup (secret in logs). |
+| Keys of an inactive tenant return `401` and work again on reactivation | One switch turns a tenant's access off and on. | Revoking them all — every client needs new keys. |
+| Keys are revoked through an admin endpoint | Revocation testable over HTTP; reused for source keys in 02. | CLI only. |
+| No delete for facilities and teams in v1 | Later modules reference them. | Soft or hard delete. |
+
+Full table with details: [architecture §6](../../specs/001-multi-tenant-foundation/architecture.md#6-decisions).
 
 ## 6. Deliverables
 - Alembic migrations for the tables above.
