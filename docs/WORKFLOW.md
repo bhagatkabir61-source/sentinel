@@ -59,9 +59,20 @@ Status legend: `📝 Planned` · `🔍 Pre-dev` · `🚧 In progress` · `✅ Do
 
 ---
 
-### 00 — Project Foundation · `📝 Planned`
+### 00 — Project Foundation · `✅ Done`
 **Adds to the picture:** nothing visible in the flow yet — the ground everything stands on (running API skeleton, Postgres, config, logs, tests).
-**Detailed workflow:** _to be written at pre-dev._
+
+**Trigger:** `make up`, then any HTTP request.
+
+**Steps:**
+1. Compose starts Postgres; the API waits until `pg_isready` passes.
+2. `python -m sentinel_api` loads `SENTINEL_*` settings; an invalid value exits with code 1.
+3. Each request gets an `X-Request-ID` (caller's, if well-formed, else a new UUID), bound to every log line.
+4. `/health/live` answers without the database; `/health/ready` runs `SELECT 1` (2 s timeout).
+
+**Data in → out:** HTTP request → JSON response + `X-Request-ID` header + one JSON `request` log line.
+
+**Failure paths:** Postgres down → `/health/ready` is `503`, `/health/live` stays `200` (Docker does not restart the API). Unhandled error → `500` with the request ID and an `unhandled_error` log line.
 
 ---
 

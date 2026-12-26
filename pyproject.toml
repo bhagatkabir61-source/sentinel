@@ -1,0 +1,51 @@
+[project]
+name = "sentinel"
+version = "0.1.0"
+description = "Sentinel workspace root (not a package)"
+requires-python = ">=3.12,<3.13"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["services/api", "libs/sentinel_common"]
+
+[tool.uv.sources]
+sentinel-common = { workspace = true }
+sentinel-api = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "sentinel-api",
+    "sentinel-common",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.28",
+    "pre-commit>=4.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["services/api/src", "libs/sentinel_common/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["services/api/src", "libs/sentinel_common/src"]
+packages = ["sentinel_api", "sentinel_common"]
+
+[tool.pytest.ini_options]
+testpaths = ["services/api/tests", "libs/sentinel_common/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--import-mode=importlib"
