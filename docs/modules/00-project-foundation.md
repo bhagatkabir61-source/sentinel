@@ -2,7 +2,7 @@
 
 | Status | Milestone | Builds on | Enables | Requirements |
 |---|---|---|---|---|
-| 🚧 In progress | M1 | — | every module | FR-71, FR-73, NFR-08, NFR-10 |
+| ✅ Done | M1 | — | every module | FR-71, FR-73, NFR-08, NFR-10 |
 
 **Folders:** `services/api/` and `libs/sentinel_common/`
 
@@ -88,18 +88,22 @@ They are separate so that a database problem doesn't make Docker restart a healt
 | Run with `python -m sentinel_api` | Settings are checked first and a bad value prints a clear error without echoing secrets; uvicorn's own log config is turned off so all logs are JSON. | `uvicorn` CLI — its logging overrides ours. |
 
 ## 6. Done when
-- [ ] On a fresh clone, copying `.env.example` to `.env` and running `make up` starts the API and Postgres.
-- [ ] `/health/live` returns `200`.
-- [ ] `/health/ready` returns `200`, and `503` when Postgres is stopped.
-- [ ] In Docker, every log line is JSON, and request logs include `request_id`.
-- [ ] `make lint` and `make test` pass.
-- [ ] The API docs open at `http://localhost:8000/docs`.
-- [ ] No secrets are in git, and `.env` is ignored.
+All verified on 2026-12-26.
+
+- [x] On a fresh clone, copying `.env.example` to `.env` and running `make up` starts the API and Postgres.
+- [x] `/health/live` returns `200`.
+- [x] `/health/ready` returns `200`, and `503` when Postgres is stopped.
+- [x] In Docker, every log line is JSON, and request logs include `request_id`.
+- [x] `make lint` and `make test` pass.
+- [x] The API docs open at `http://localhost:8000/docs`.
+- [x] No secrets are in git, and `.env` is ignored.
 
 ## 7. Break-it exercises
 - Stop Postgres. What do the two health endpoints return, and why?
 - Set `SENTINEL_LOG_LEVEL` to a wrong value. Does the app stop with a clear error?
 - Remove the Postgres health check from Docker Compose and restart. Does the API start too early?
+
+All three exercises done on 2026-12-26; results matched the design (`/health/live` stays `200` while `/health/ready` is `503`; a bad setting stops the API with a clear error; the Compose health check is what keeps the API from starting before Postgres).
 
 ## 8. What later modules reuse
 - Settings and logging from `sentinel_common`.

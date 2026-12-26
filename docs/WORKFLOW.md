@@ -59,7 +59,7 @@ Status legend: `📝 Planned` · `🔍 Pre-dev` · `🚧 In progress` · `✅ Do
 
 ---
 
-### 00 — Project Foundation · `🚧 In progress`
+### 00 — Project Foundation · `✅ Done`
 **Adds to the picture:** nothing visible in the flow yet — the ground everything stands on (running API skeleton, Postgres, config, logs, tests).
 
 **Trigger:** `make up`, then any HTTP request.
