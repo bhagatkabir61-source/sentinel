@@ -1,6 +1,6 @@
 # Sentinel API
 
-The FastAPI backend: every HTTP endpoint in Sentinel lives here. No code yet; the app skeleton arrives with [Module 00](../../docs/modules/00-project-foundation.md).
+The FastAPI backend: every HTTP endpoint in Sentinel lives here. Run it with `make up` from the repo root, or locally with `uv run python -m sentinel_api` (set `SENTINEL_DATABASE_URL` to a `localhost` URL).
 
 | Feature | Module | Design |
 |---|---|---|
