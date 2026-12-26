@@ -91,7 +91,7 @@ Folders are inside `services/`, and `api/…/` means `api/src/sentinel_api/`. `i
 
 | # | Module | Folder | What it delivers | Builds on | Introduces | Status |
 |---|---|---|---|---|---|---|
-| 00 | [Project Foundation](./modules/00-project-foundation.md) | `api/` | Repo layout, tooling, config, logging, Docker Compose with Postgres, a health-checked FastAPI app, test setup. | — | Python, uv, Ruff, mypy, Pytest, FastAPI, Uvicorn, Pydantic Settings, structlog, Docker Compose, PostgreSQL | 📝 Planned |
+| 00 | [Project Foundation](./modules/00-project-foundation.md) | `api/` | Repo layout, tooling, config, logging, Docker Compose with Postgres, a health-checked FastAPI app, test setup. | — | Python, uv, Ruff, mypy, Pytest, FastAPI, Uvicorn, Pydantic Settings, structlog, psycopg 3, Docker Compose, PostgreSQL | 🚧 In progress |
 | 01 | [Multi-Tenant Foundation](./modules/01-multi-tenant-foundation.md) | `api/…/tenants/` | Tenants, facilities, teams; admin API key; tenant-scoped access pattern every later API uses. | 00 | SQLAlchemy, Alembic, Testcontainers | 📝 Planned |
 | 02 | [Service Registry](./modules/02-service-registry.md) | `api/…/registry/` | Sources with hashed API keys; services, service ownership (team) and service dependency map. Seed script for 2 sample hospitals. | 01 | — | 📝 Planned |
 | 03 | [Event Simulators](./modules/03-event-simulators.md) | `simulators/` | Versioned event schema (shared package); EHR/LIS/PACS/Pharmacy/Infra simulators with normal/failure/load modes and scripted scenarios. | 02 | httpx | 📝 Planned |
@@ -156,7 +156,7 @@ Everything in this table must be explainable in one sentence. If something is in
 | **PostgreSQL 16** | Relational (OLTP) database. | Holds data that is *changed* and must be *consistent*: tenants, sources, keys, alerts, incidents, outbox. Transactions + constraints. | 00 |
 | **SQLAlchemy 2.0** | Python ORM / SQL toolkit. | Typed models and queries; makes the tenant-filter pattern reusable. | 01 |
 | **Alembic** | Database migration tool for SQLAlchemy. | Schema changes are versioned files in git, applied the same way everywhere. | 01 |
-| **psycopg 3** | Postgres driver. | Modern driver used by SQLAlchemy (sync + async). | 01 |
+| **psycopg 3** | Postgres driver. | Modern driver used by SQLAlchemy (sync + async); `/health/ready` uses it directly. | 00 |
 | **Apache Kafka (KRaft mode)** | Distributed log / message broker. | Buffers events so ingestion isn't blocked by slow consumers; consumer groups let us scale and replay. KRaft = no ZooKeeper needed. | 04 |
 | **confluent-kafka** | Python Kafka client (wraps librdkafka). | Most reliable and fastest Python client; supports idempotent producer, delivery callbacks, manual commits. | 04 |
 | **Kafka UI** (dev only) | Web UI to browse topics, messages, consumer groups. | Lets you *see* partitions, offsets and lag while learning. | 04 |

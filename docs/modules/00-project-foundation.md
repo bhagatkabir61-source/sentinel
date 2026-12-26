@@ -2,7 +2,7 @@
 
 | Status | Milestone | Builds on | Enables | Requirements |
 |---|---|---|---|---|
-| 📝 Planned | M1 | — | every module | FR-71, FR-73, NFR-08, NFR-10 |
+| 🚧 In progress | M1 | — | every module | FR-71, FR-73, NFR-08, NFR-10 |
 
 **Folders:** `services/api/` and `libs/sentinel_common/`
 
@@ -38,6 +38,8 @@ Set up an empty but working project: one command starts the API and the database
 services/api/src/sentinel_api/
   main.py        # creates the app: create_app()
   health.py      # the two health endpoints
+  request_id.py  # X-Request-ID middleware + one log line per request
+  __main__.py    # entrypoint: validate settings, run uvicorn
 libs/sentinel_common/src/sentinel_common/
   config.py      # settings, shared by all services
   logging.py     # log setup, shared by all services
@@ -58,6 +60,7 @@ They are separate so that a database problem doesn't make Docker restart a healt
 |---|---|
 | `SENTINEL_ENV` | `local` |
 | `SENTINEL_LOG_LEVEL` | `INFO` |
+| `SENTINEL_LOG_FORMAT` | `console` (laptop) or `json` (Docker) |
 | `SENTINEL_DATABASE_URL` | `postgresql://user:password@postgres:5432/sentinel` |
 
 **Commands**
@@ -80,9 +83,9 @@ They are separate so that a database problem doesn't make Docker restart a healt
 | One repo for all services | Shared code stays in sync. | One repo per service — extra work at this size. |
 | Create the app with `create_app()` | Tests can start it with test settings. | One global app — harder to test. |
 | JSON logs with structlog | Easy to search by request or tenant. | Plain text — hard to search. |
-
-**To decide before coding**
-- Async or sync database access in the API? *(Recommendation: async, because FastAPI is async.)*
+| Async database access (psycopg 3 async) | FastAPI is async; a blocking driver would stall the event loop. psycopg arrives here (not 01) because `/health/ready` needs it. | Sync driver in a thread pool — extra moving parts. |
+| Log format set by `SENTINEL_LOG_FORMAT` (`json` / `console`) | Explicit; Compose sets `json`, `.env` defaults to `console`. | Guessing from `SENTINEL_ENV` — hidden coupling. |
+| Run with `python -m sentinel_api` | Settings are checked first and a bad value prints a clear error without echoing secrets; uvicorn's own log config is turned off so all logs are JSON. | `uvicorn` CLI — its logging overrides ours. |
 
 ## 6. Done when
 - [ ] On a fresh clone, copying `.env.example` to `.env` and running `make up` starts the API and Postgres.
