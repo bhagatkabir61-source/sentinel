@@ -1,3 +1,6 @@
+# Spec Kit manages .specify/; leave its files as the CLI writes them.
+exclude: ^\.specify/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0
